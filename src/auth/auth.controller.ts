@@ -10,6 +10,8 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { Public } from './decorators/public.decorator.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+
 
 type AuthedRequest = {
   user: {
@@ -19,6 +21,7 @@ type AuthedRequest = {
   };
 };
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -42,12 +45,12 @@ export class AuthController {
   refresh(@Body() dto: RefreshDto) {
     return this.authService.refresh(dto.refreshToken);
   }
-
+  @ApiBearerAuth()
   @Get('me')
   getMe(@Req() req: AuthedRequest) {
     return req.user;
   }
-
+  @ApiBearerAuth() 
   @Post('logout')
   logout(@Req() req: AuthedRequest) {
     return this.authService.logout(req.user.id);
